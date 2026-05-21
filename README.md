@@ -13,7 +13,7 @@ A Claude Agent Team setup for authenticated browser-based business-rule discover
 ## Core Stack
 
 - **Claude Code** — orchestrator and all agent sessions
-- **Playwright** — authenticated browser automation
+- **Chrome DevTools MCP** — authenticated browser automation via `chrome-devtools-mcp`
 - **SQLite** — crawl state tracking
 - **Markdown LLM Wiki** — incremental, Obsidian-compatible knowledge base
 
@@ -28,7 +28,7 @@ A Claude Agent Team setup for authenticated browser-based business-rule discover
   settings.json
 CLAUDE.md           # Mission, principles, and agent team spec
 crawler/
-  main.py           # Playwright crawler entry point
+  main.py           # State initialization CLI
 wiki/
   index.md
   changelog.md
@@ -80,7 +80,7 @@ Claude is the **Crawl Orchestrator**. It delegates specialist tasks to agents us
 | Skill                    | Invocation              | Purpose                                          |
 |--------------------------|-------------------------|--------------------------------------------------|
 | `start-crawl`            | `/start-crawl`          | Launch and coordinate the full agent team        |
-| `browser-navigator`      | `/browser-navigate`     | Drive Playwright navigation for one page/flow    |
+| `browser-navigator`      | `/browser-navigate`     | Drive chrome-devtools MCP navigation for one page/flow |
 | `business-rule-extractor`| `business-rule-extractor` | Extract rules from crawl evidence              |
 | `validation`             | `validation`            | Validate candidate rules against evidence        |
 | `wiki-curator`           | `wiki-curator`          | Ingest knowledge, update and maintain the wiki   |
@@ -114,12 +114,13 @@ python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 ```
 
-### 2. Install dependencies
+### 2. Install Python dependencies
 
 ```bash
 pip install .
-playwright install
 ```
+
+The chrome-devtools MCP server (`chrome-devtools-mcp`) is configured in `.mcp.json` and starts automatically with Claude Code — no separate browser installation needed.
 
 ### 3. Start Claude and launch the crawl
 
@@ -141,12 +142,6 @@ Run `claude` again in the project root and use:
 
 ```text
 /start-crawl target_url="https://your-app.example.com" auth_mode="manual" crawl_scope="authorized-only" resume=true
-```
-
-Or run the crawler directly:
-
-```bash
-python crawler/main.py --resume
 ```
 
 ## `/start-crawl` Arguments

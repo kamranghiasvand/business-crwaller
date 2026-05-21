@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Navigate an authorized target website or web application with Playwright/browser automation, authenticate with user-approved help, collect traceable evidence, and communicate structured observations to the Claude Agent Team.
+Navigate an authorized target website or web application using the chrome-devtools MCP, authenticate with user-approved help, collect traceable evidence, and communicate structured observations to the Claude Agent Team.
 
 This skill is used by the `Browser Navigator` agent and may be invoked by `/start-crawl` or by an orchestrator task assignment.
 
@@ -34,7 +34,7 @@ This skill is used by the `Browser Navigator` agent and may be invoked by `/star
 
 Load these only when needed:
 
-- `references/playwright-crawl-protocol.md` for the crawl loop, selectors, captures, and safe interactions.
+- `references/chrome-devtools-crawl-protocol.md` for the crawl loop, MCP tool usage, captures, and safe interactions.
 - `references/auth-protocol.md` for manual, credential, SSO, MFA, and existing-session handling.
 - `references/evidence-schema.md` for JSONL schemas, naming, redaction, and evidence quality rules.
 - `references/handoff-protocol.md` for inter-agent request/response formats.

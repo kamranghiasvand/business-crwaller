@@ -45,7 +45,7 @@ Owns the crawl plan, task board, state, agent coordination, retries, and resume 
 
 ### Browser Navigator
 
-Uses Playwright/browser automation to visit authorized pages, collect screenshots, DOM, forms, and blocked-page evidence.
+Uses the chrome-devtools MCP to visit authorized pages, collect screenshots, DOM, forms, and blocked-page evidence.
 
 ### Business Rule Extractor
 

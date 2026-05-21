@@ -9,7 +9,6 @@ description = "Claude Business Crawler Studio"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
-  "playwright",
   "beautifulsoup4",
   "markdownify",
   "pydantic",

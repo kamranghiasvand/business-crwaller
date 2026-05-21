@@ -33,7 +33,7 @@ def run(resume: bool = False):
     if resume:
         print("[yellow]Resuming previous session...[/yellow]")
 
-    print("[cyan]Launching browser...[/cyan]")
+    print("[cyan]Initializing state (browser navigation handled by chrome-devtools MCP)...[/cyan]")
     print("[cyan]Discovering pages...[/cyan]")
     print("[cyan]Extracting business rules...[/cyan]")
     print("[cyan]Updating wiki...[/cyan]")
