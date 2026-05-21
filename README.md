@@ -1,4 +1,4 @@
-# Claude Business Crawler Studio v2
+# Claude Business Crawler Studio
 
 A Claude Agent Team setup for authenticated browser-based business-rule discovery. Multiple coordinated Claude agents run in separate tmux windows to crawl authorized applications, extract business rules, validate evidence, and maintain an incremental LLM Wiki.
 
