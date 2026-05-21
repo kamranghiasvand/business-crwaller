@@ -1,0 +1,8 @@
+playwright
+beautifulsoup4
+markdownify
+pydantic
+rich
+typer
+sqlite-utils
+networkx

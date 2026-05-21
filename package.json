@@ -1,0 +1,7 @@
+{
+  "name": "claude-business-crawler-studio",
+  "version": "1.0.0",
+  "scripts": {
+    "crawl": "python crawler/main.py"
+  }
+}
