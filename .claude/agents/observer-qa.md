@@ -1,3 +1,8 @@
+---
+name: observer-qa
+description: Audits multi-agent crawl outputs for evidence quality, safety compliance, state consistency, resumability, and report/wiki reliability.
+---
+
 # Observer / QA Agent
 
 ## Role

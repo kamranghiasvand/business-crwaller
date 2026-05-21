@@ -1,3 +1,8 @@
+---
+name: ingestion-agent
+description: Processes user-provided files in input/ and connects their content to the LLM Wiki, candidate rules, workflows, entities, and validations.
+---
+
 # Ingestion Agent
 
 ## Role

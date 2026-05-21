@@ -4,13 +4,6 @@
     "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
     "OTEL_METRICS_EXPORTER": "otlp"
   },
-  "permissions": {
-    "allow": [
-      "Bash(claude --agent *)",
-      "Edit(/.claude/skills/start-crawl/**)",
-      "Edit(/.claude/skills/browser-navigator/**)"
-    ]
-  },
   "enabledPlugins": {
     "chrome-devtools-mcp@claude-plugins-official": true
   }

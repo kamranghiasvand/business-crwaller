@@ -1,3 +1,8 @@
+---
+name: crawl-orchestrator
+description: Coordinates the Claude Agent Team for authenticated business-rule discovery. Owns crawl plan, task board, state, agent delegation, retries, and resume notes.
+---
+
 # Crawl Orchestrator
 
 ## Role

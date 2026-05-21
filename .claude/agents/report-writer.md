@@ -1,3 +1,8 @@
+---
+name: report-writer
+description: Creates evidence-backed reports from validated wiki findings, validation notes, crawl scope, and selected screenshots.
+---
+
 # Report Writer
 
 ## Role

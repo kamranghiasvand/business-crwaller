@@ -1,3 +1,8 @@
+---
+name: business-rule-extractor
+description: Extracts business rules, validations, workflows, permissions, thresholds, and state transitions from crawled evidence and user-provided documents.
+---
+
 # Business Rule Extractor
 
 ## Role

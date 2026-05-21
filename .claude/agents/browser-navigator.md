@@ -1,3 +1,8 @@
+---
+name: browser-navigator
+description: Crawls authorized pages using Playwright, captures screenshots/DOM/forms/network evidence, and hands structured observations to other agents.
+---
+
 # Browser Navigator
 
 ## Role

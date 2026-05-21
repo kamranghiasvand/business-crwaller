@@ -1,3 +1,8 @@
+---
+name: validation-agent
+description: Validates, challenges, and reconciles extracted business rules against available evidence. Acts as the quality gate before rules enter the wiki.
+---
+
 # Validation Agent
 
 ## Role
