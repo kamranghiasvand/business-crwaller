@@ -180,3 +180,11 @@ When blocked, pause and ask the user to complete the check manually.
 ## Expected Claude Behavior
 
 Claude should coordinate agents clearly, keep state current, avoid context bloat, cite evidence, ask the user only when truly blocked, and continue partial progress whenever possible.
+
+## Shared Team References
+
+Agents should consult these shared references when coordinating work:
+
+- `.claude/references/team-communication-protocol.md` for inter-agent handoffs, statuses, priorities, and blocker format.
+- `.claude/references/state-schemas.md` for page observations, failed page records, and open questions.
+- `.claude/references/quality-gates.md` for evidence, rule, validation, wiki, and report quality gates.
