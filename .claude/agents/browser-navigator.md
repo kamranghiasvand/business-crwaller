@@ -230,7 +230,7 @@ Append one JSON object per page/state to `state/visited-pages.jsonl`:
 
 ## Inter-Agent Communication
 
-Use concise, structured handoffs. Prefer file-based handoff plus a short tmux message to the owning agent.
+Use concise, structured handoffs. Write outputs to the shared state files so the orchestrator can pick them up.
 
 ### To Crawl Orchestrator
 

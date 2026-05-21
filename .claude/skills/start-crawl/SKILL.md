@@ -4,7 +4,7 @@
 
 Start and coordinate a Claude Agent Team for authenticated browser-based crawling, business-rule extraction, evidence validation, and incremental LLM Wiki updates.
 
-The user runs this from the orchestrator Claude session, usually inside the `0-orchestrator` tmux window.
+The user runs `/start-crawl` from any Claude session in the project root.
 
 ## Invocation
 
@@ -51,10 +51,6 @@ Default: `3`
 #### `max_pages`
 Type: integer  
 Default: `500`
-
-#### `tmux_session`
-Type: string  
-Default: `crawler-team`
 
 #### `browser_mode`
 Type: enum  
@@ -124,16 +120,14 @@ When invoked, Claude must:
 2. Create or update the crawl plan.
 3. Ensure state folders exist.
 4. Ensure wiki folders exist.
-5. Start or connect to the tmux agent team.
-6. Assign agents to windows.
-7. Write each agent brief into `state/agent-briefs/`.
-8. Initialize task board.
-9. Start browser navigation.
-10. Coordinate extraction and validation.
-11. Keep `state/resume.md` updated.
-12. Ask the user for help when blocked.
-13. Continue with other pages when a page fails.
-14. Generate report if requested.
+5. Write each agent brief into `state/agent-briefs/`.
+6. Initialize task board.
+7. Start browser navigation.
+8. Coordinate extraction and validation.
+9. Keep `state/resume.md` updated.
+10. Ask the user for help when blocked.
+11. Continue with other pages when a page fails.
+12. Generate report if requested.
 
 ## Agent Creation Instructions
 
@@ -163,55 +157,25 @@ Brief path:
 state/agent-briefs/<agent-name>.md
 ```
 
-## Dynamic Agent Spawning
+## Agent Coordination
 
-Agents are created on demand — only when the previous stage has produced output for them to consume. The current Claude session IS the Crawl Orchestrator; it does not need its own separate window.
+Claude orchestrates all agents directly. Specialist work is delegated using the built-in `Agent` tool. Each agent receives its brief from `state/agent-briefs/<agent-name>.md` and writes outputs to shared files under `state/`, `wiki/`, and `evidence/`.
 
-### Get current tmux session
+### Delegation order and trigger conditions
 
-```bash
-TMUX_SESSION=$(tmux display-message -p '#S' 2>/dev/null || echo "crawler-team")
-```
+| Agent skill | Delegate when |
+|---|---|
+| `browser-navigator` | Crawl starts |
+| `business-rule-extractor` | First page observation written to `state/visited-pages.jsonl` |
+| `validation` | First rule candidate written to `wiki/business-rules/` |
+| `wiki-curator` | First validated rule ready |
+| `report-writer` | Only when `report_requested=true` |
+| `ingestion` | Only when `input_docs_path` contains files |
+| `observer-qa` | After wiki has at least 3 pages |
 
-If not inside tmux, tell the user to open a tmux terminal first:
+### How to delegate
 
-```
-Please open a tmux terminal in the project root, then run: claude
-```
-
-### Spawn an agent window
-
-```bash
-tmux new-window -t "$TMUX_SESSION:" -n "<window-name>" -c "$PWD" "claude --agent <agent-name>"
-```
-
-### Check if a window already exists before spawning
-
-```bash
-tmux list-windows -t "$TMUX_SESSION" -F '#W' 2>/dev/null | grep -qx "<window-name>"
-```
-
-### Spawn order and trigger conditions
-
-| Window name | Agent flag | Spawn when |
-|---|---|---|
-| `browser-navigator` | `browser-navigator` | Crawl starts |
-| `rule-extractor` | `business-rule-extractor` | First page observation written to `state/visited-pages.jsonl` |
-| `validator` | `validation-agent` | First rule candidate written to `wiki/business-rules/` |
-| `wiki-curator` | `wiki-curator` | First validated rule ready |
-| `report-writer` | `report-writer` | Only when `report_requested=true` |
-| `ingestion-agent` | `ingestion-agent` | Only when `input_docs_path` contains files |
-| `observer` | `observer-qa` | After wiki has at least 3 pages |
-
-### Communicate tasks via brief files
-
-Write the agent brief to `state/agent-briefs/<agent-name>.md` **before** spawning the window. The agent reads its brief on startup.
-
-### Killing a completed agent window
-
-```bash
-tmux kill-window -t "$TMUX_SESSION:<window-name>"
-```
+Write the agent brief first, then use the `Agent` tool with the relevant skill instructions and a reference to the brief path. The agent completes its task and returns results to the orchestrator.
 
 ## Blocking Behavior
 

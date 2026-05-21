@@ -7,15 +7,8 @@
   "permissions": {
     "allow": [
       "Bash(claude --agent *)",
-      "Bash(tmux new-window *)",
-      "Bash(tmux new-session *)",
-      "Bash(tmux has-session *)",
-      "Bash(tmux send-keys *)",
-      "Bash(tmux select-window *)",
-      "Bash(tmux list-windows *)",
-      "Bash(tmux display-message *)",
-      "Bash(tmux ls*)",
-      "Bash(tmux kill-window *)"
+      "Edit(/.claude/skills/start-crawl/**)",
+      "Edit(/.claude/skills/browser-navigator/**)"
     ]
   },
   "enabledPlugins": {

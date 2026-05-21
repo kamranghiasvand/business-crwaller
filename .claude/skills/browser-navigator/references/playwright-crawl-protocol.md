@@ -5,19 +5,11 @@
 From project root:
 
 ```bash
-npm install
-pip install -r requirements.txt
+pip install .
 playwright install
-python crawler/main.py
 ```
 
-Start team workspace:
-
-```bash
-bash scripts/start_tmux_team.sh
-```
-
-Run from orchestrator session:
+Run from your Claude session:
 
 ```text
 /start-crawl target_url="https://example.com/app" auth_mode="manual" crawl_scope="authorized-only" max_depth=3 browser_mode="headed" evidence_level="standard"

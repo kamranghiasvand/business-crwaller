@@ -4,7 +4,7 @@
 
 This project is a Claude Agent Team setup for authenticated browser-based business-rule discovery.
 
-It uses multiple coordinated Claude agents running in separate terminal sessions, usually managed by `tmux`, to crawl an authorized website/application, understand workflows, extract business rules, validate evidence, and maintain an incremental LLM Wiki.
+Claude orchestrates all specialist agents directly using the built-in Agent tool. Agents crawl authorized applications, extract business rules, validate evidence, and maintain an incremental LLM Wiki.
 
 The system must be resumable, evidence-driven, and human-in-the-loop when security checks block automation.
 
@@ -23,26 +23,18 @@ The system must be resumable, evidence-driven, and human-in-the-loop when securi
 
 The `/start-crawl` skill is responsible for creating and coordinating the team.
 
-**How to start**: Open a tmux terminal in the project root, run `claude`, then ask it to crawl a URL. Claude itself acts as the Crawl Orchestrator and dynamically spawns agent windows in your tmux session as each stage of the pipeline needs them.
+**How to start**: Run `claude` in the project root and ask it to crawl a URL. Claude acts as the Crawl Orchestrator and delegates specialist work to agents using the built-in Agent tool as each pipeline stage is ready.
 
-Agents are spawned on demand:
-
-```bash
-# Claude spawns an agent like this:
-tmux new-window -t "$TMUX_SESSION:" -n "browser-navigator" -c "$PWD" \
-  "claude --agent browser-navigator"
-```
-
-Agent windows (created only when needed):
+Agent delegation order:
 
 ```text
-browser-navigator     ← spawned when crawl starts
-rule-extractor        ← spawned when first page observation is ready
-validator             ← spawned when first rule candidates exist
-wiki-curator          ← spawned when first validated rule is ready
-report-writer         ← spawned only if report_requested=true
-ingestion-agent       ← spawned only if input/ has files
-observer              ← spawned after wiki has ≥3 pages
+browser-navigator      ← delegated when crawl starts
+business-rule-extractor← delegated when first page observation is ready
+validation             ← delegated when first rule candidates exist
+wiki-curator           ← delegated when first validated rule is ready
+report-writer          ← delegated only if report_requested=true
+ingestion              ← delegated only if input/ has files
+observer-qa            ← delegated after wiki has ≥3 pages
 ```
 
 ## Agent Roles
