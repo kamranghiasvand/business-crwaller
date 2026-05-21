@@ -1,7 +1,24 @@
 {
-    "$schema": "https://json.schemastore.org/claude-code-settings.json",
-    "env": {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
     "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
     "OTEL_METRICS_EXPORTER": "otlp"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(claude --agent *)",
+      "Bash(tmux new-window *)",
+      "Bash(tmux new-session *)",
+      "Bash(tmux has-session *)",
+      "Bash(tmux send-keys *)",
+      "Bash(tmux select-window *)",
+      "Bash(tmux list-windows *)",
+      "Bash(tmux display-message *)",
+      "Bash(tmux ls*)",
+      "Bash(tmux kill-window *)"
+    ]
+  },
+  "enabledPlugins": {
+    "chrome-devtools-mcp@claude-plugins-official": true
   }
 }

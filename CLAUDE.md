@@ -23,18 +23,26 @@ The system must be resumable, evidence-driven, and human-in-the-loop when securi
 
 The `/start-crawl` skill is responsible for creating and coordinating the team.
 
-Recommended tmux sessions/windows:
+**How to start**: Open a tmux terminal in the project root, run `claude`, then ask it to crawl a URL. Claude itself acts as the Crawl Orchestrator and dynamically spawns agent windows in your tmux session as each stage of the pipeline needs them.
+
+Agents are spawned on demand:
+
+```bash
+# Claude spawns an agent like this:
+tmux new-window -t "$TMUX_SESSION:" -n "browser-navigator" -c "$PWD" \
+  "claude --agent browser-navigator"
+```
+
+Agent windows (created only when needed):
 
 ```text
-crawler-team
-  0-orchestrator
-  1-browser-navigator
-  2-rule-extractor
-  3-validator
-  4-wiki-curator
-  5-report-writer
-  6-ingestion-agent
-  7-observer
+browser-navigator     ← spawned when crawl starts
+rule-extractor        ← spawned when first page observation is ready
+validator             ← spawned when first rule candidates exist
+wiki-curator          ← spawned when first validated rule is ready
+report-writer         ← spawned only if report_requested=true
+ingestion-agent       ← spawned only if input/ has files
+observer              ← spawned after wiki has ≥3 pages
 ```
 
 ## Agent Roles

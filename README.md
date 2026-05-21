@@ -64,16 +64,18 @@ reports/
 
 ## Agent Team
 
-| tmux Window         | Agent                  | Responsibility                                              |
-|---------------------|------------------------|-------------------------------------------------------------|
-| `0-orchestrator`    | Crawl Orchestrator     | Crawl plan, task board, coordination, retries, resume state |
-| `1-browser-navigator` | Browser Navigator    | Playwright crawling, screenshots, DOM, forms, evidence      |
-| `2-rule-extractor`  | Business Rule Extractor| Rules, workflows, permissions, thresholds, state transitions|
-| `3-validator`       | Validation Agent       | Cross-check rules against evidence; quality gate            |
-| `4-wiki-curator`    | Wiki Curator           | Incremental LLM Wiki, deduplication, changelog, links       |
-| `5-report-writer`   | Report Writer          | Evidence-backed reports from validated findings             |
-| `6-ingestion-agent` | Ingestion Agent        | Process user-provided files, connect to wiki                |
-| `7-observer`        | Observer / QA Agent    | Audit evidence quality, safety, resumability                |
+The **Crawl Orchestrator is your Claude session** — no separate window needed. Claude spawns the other agents as tmux windows on demand, only when their upstream trigger is met.
+
+| tmux window (spawned on demand) | Agent flag | Spawned when |
+|---------------------------------|------------|--------------|
+| *(you — the main session)*      | *(none)*   | Crawl Orchestrator |
+| `browser-navigator`             | `browser-navigator` | Crawl starts |
+| `rule-extractor`                | `business-rule-extractor` | First page observation is written |
+| `validator`                     | `validation-agent` | First rule candidates exist |
+| `wiki-curator`                  | `wiki-curator` | First validated rule is ready |
+| `report-writer`                 | `report-writer` | Only when `report_requested=true` |
+| `ingestion-agent`               | `ingestion-agent` | Only when `input/` has files |
+| `observer`                      | `observer-qa` | After wiki has ≥ 3 pages |
 
 ## Skills
 
@@ -88,38 +90,179 @@ reports/
 | `ingestion`              | `ingestion`             | Process and ingest user-provided documents       |
 | `observer-qa`            | `observer-qa`           | Audit outputs for quality and safety             |
 
-## Quick Start
+## How the Agent Team Works
 
-### 1. Install dependencies
+You run `claude` once in a tmux terminal. That session is the **Crawl Orchestrator**. As the crawl progresses, Claude spawns specialist agents as new tmux windows — only when needed — using:
 
 ```bash
-npm install
-pip install -r requirements.txt   # or: pip install .
+tmux new-window -t "$TMUX_SESSION:" -n "browser-navigator" -c "$PWD" \
+  "claude --agent browser-navigator"
+```
+
+Each agent window loads its system prompt from `.claude/agents/<name>.md`, reads its brief from `state/agent-briefs/<name>.md`, and writes outputs to shared files under `state/`, `wiki/`, and `evidence/`. All coordination happens through these files — no direct session-to-session communication.
+
+```
+your tmux session
+  (your window)      →  Crawl Orchestrator  (you — no separate window)
+  browser-navigator  →  claude --agent browser-navigator      [spawned at crawl start]
+  rule-extractor     →  claude --agent business-rule-extractor [spawned on first observation]
+  validator          →  claude --agent validation-agent        [spawned on first rule candidate]
+  wiki-curator       →  claude --agent wiki-curator            [spawned on first validated rule]
+  report-writer      →  claude --agent report-writer           [spawned if report requested]
+  ingestion-agent    →  claude --agent ingestion-agent         [spawned if input/ has files]
+  observer           →  claude --agent observer-qa             [spawned after wiki has ≥3 pages]
+```
+
+Switch between windows with `Ctrl-b w` (interactive list) or `Ctrl-b n` / `Ctrl-b p`.
+
+## Installing tmux
+
+tmux must be installed before running the agent team scripts.
+
+**macOS**
+```bash
+brew install tmux
+```
+
+**Ubuntu / Debian**
+```bash
+sudo apt update && sudo apt install tmux
+```
+
+**Fedora / RHEL / Amazon Linux**
+```bash
+sudo dnf install tmux
+```
+
+**Windows**
+tmux runs natively on WSL (Windows Subsystem for Linux). Install WSL first, then use the Ubuntu instructions above. There is no native Windows tmux.
+
+Verify the install:
+```bash
+tmux -V   # e.g. tmux 3.4
+```
+
+---
+
+## tmux Cheatsheet
+
+All tmux shortcuts start with the prefix **`Ctrl-b`** — press and release it, then press the next key.
+
+### Navigating between agent windows
+
+| Keys | Action |
+|------|--------|
+| `Ctrl-b 0` – `Ctrl-b 7` | Jump directly to a window by number |
+| `Ctrl-b n` | Next window |
+| `Ctrl-b p` | Previous window |
+| `Ctrl-b w` | **Interactive window list with live previews** — use arrow keys to browse, `Enter` to switch |
+| `Ctrl-b ,` | Rename the current window |
+
+> **`Ctrl-b w` is the closest thing to a tiled overview.** It shows all 8 agent windows with a live content preview on the right, so you can see what each agent is doing before switching.
+
+### Scrolling through Claude's output
+
+Claude's responses can be longer than the terminal height. To scroll:
+
+1. Press **`Ctrl-b [`** to enter scroll (copy) mode — the cursor moves to the top-right corner
+2. Use **`↑` / `↓`** or **`PgUp` / `PgDn`** to scroll through the output
+3. Press **`q`** to exit scroll mode and return to the live prompt
+
+### Session management
+
+| Command | Action |
+|---------|--------|
+| `Ctrl-b d` | Detach from the session (agents keep running in the background) |
+| `tmux attach -t crawler-team` | Re-attach to the running session from any terminal |
+| `Ctrl-b s` | List all tmux sessions |
+
+### Stopping agents
+
+**Stop a single agent window by name:**
+```bash
+tmux kill-window -t validator
+tmux kill-window -t browser-navigator
+```
+
+**List all running agent windows:**
+```bash
+tmux list-windows
+```
+
+**Kill the entire tmux session:**
+```bash
+tmux kill-session -t crawler-team
+```
+
+**From inside tmux — kill just the current window:**
+```bash
+Ctrl-b &    # prompts for confirmation, then closes the window
+```
+
+### Tiled split-pane view (optional)
+
+If you want to watch multiple agents simultaneously, you can open a new window and pull agents into split panes:
+
+```bash
+# From inside the tmux session, open a new window and tile any two agents side by side:
+Ctrl-b c              # create a new window
+Ctrl-b "             # split horizontally into two panes
+# In each pane, run a read-only tail of an agent's state file, e.g.:
+tail -f state/session-log.md
+```
+
+For a full side-by-side view of all agents, use `Ctrl-b w` to browse with live previews.
+
+## Quick Start
+
+### 1. Create and activate a Python virtual environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+```
+
+### 2. Install dependencies
+
+```bash
+pip install .
 playwright install
 ```
 
-### 2. Start the tmux agent team
+### 3. Open a tmux terminal in the project root
 
 ```bash
-bash scripts/start_tmux_team.sh
-# or:
-npm run tmux
+tmux new-session -s crawler-team -c /path/to/claude_business_crawler_studio
 ```
 
-### 3. Launch the crawl from the orchestrator window
+Or, if you already have a tmux session open, just `cd` to the project root inside it.
 
-In `crawler-team:0-orchestrator`:
+### 4. Start Claude and launch the crawl
+
+```bash
+claude
+```
+
+Then ask Claude to crawl:
 
 ```text
 /start-crawl target_url="https://your-app.example.com" auth_mode="manual" crawl_scope="authorized-only"
 ```
 
-### 4. Resume a previous session
+Claude will create agent windows in your tmux session as the pipeline progresses. Switch between windows with `Ctrl-b w` to watch each agent.
+
+### 5. Resume a previous session
+
+Start Claude again in the same tmux terminal and run:
+
+```text
+/start-crawl target_url="https://your-app.example.com" auth_mode="manual" crawl_scope="authorized-only" resume=true
+```
+
+Or run the crawler directly:
 
 ```bash
 python crawler/main.py --resume
-# or:
-npm run resume
 ```
 
 ## `/start-crawl` Arguments

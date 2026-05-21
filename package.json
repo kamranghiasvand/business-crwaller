@@ -3,7 +3,6 @@
   "version": "2.0.0",
   "description": "Claude Agent Team setup for authenticated browser crawling and business rule extraction",
   "scripts": {
-    "tmux": "bash scripts/start_tmux_team.sh",
     "crawl": "python crawler/main.py",
     "resume": "python crawler/main.py --resume"
   }

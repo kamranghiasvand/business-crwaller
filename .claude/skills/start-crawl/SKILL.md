@@ -163,25 +163,54 @@ Brief path:
 state/agent-briefs/<agent-name>.md
 ```
 
-## tmux Coordination Instructions
+## Dynamic Agent Spawning
 
-Expected tmux layout:
+Agents are created on demand — only when the previous stage has produced output for them to consume. The current Claude session IS the Crawl Orchestrator; it does not need its own separate window.
 
-```text
-crawler-team:0-orchestrator
-crawler-team:1-browser-navigator
-crawler-team:2-rule-extractor
-crawler-team:3-validator
-crawler-team:4-wiki-curator
-crawler-team:5-report-writer
-crawler-team:6-ingestion-agent
-crawler-team:7-observer
-```
-
-If the tmux session does not exist, instruct the user to run:
+### Get current tmux session
 
 ```bash
-bash scripts/start_tmux_team.sh
+TMUX_SESSION=$(tmux display-message -p '#S' 2>/dev/null || echo "crawler-team")
+```
+
+If not inside tmux, tell the user to open a tmux terminal first:
+
+```
+Please open a tmux terminal in the project root, then run: claude
+```
+
+### Spawn an agent window
+
+```bash
+tmux new-window -t "$TMUX_SESSION:" -n "<window-name>" -c "$PWD" "claude --agent <agent-name>"
+```
+
+### Check if a window already exists before spawning
+
+```bash
+tmux list-windows -t "$TMUX_SESSION" -F '#W' 2>/dev/null | grep -qx "<window-name>"
+```
+
+### Spawn order and trigger conditions
+
+| Window name | Agent flag | Spawn when |
+|---|---|---|
+| `browser-navigator` | `browser-navigator` | Crawl starts |
+| `rule-extractor` | `business-rule-extractor` | First page observation written to `state/visited-pages.jsonl` |
+| `validator` | `validation-agent` | First rule candidate written to `wiki/business-rules/` |
+| `wiki-curator` | `wiki-curator` | First validated rule ready |
+| `report-writer` | `report-writer` | Only when `report_requested=true` |
+| `ingestion-agent` | `ingestion-agent` | Only when `input_docs_path` contains files |
+| `observer` | `observer-qa` | After wiki has at least 3 pages |
+
+### Communicate tasks via brief files
+
+Write the agent brief to `state/agent-briefs/<agent-name>.md` **before** spawning the window. The agent reads its brief on startup.
+
+### Killing a completed agent window
+
+```bash
+tmux kill-window -t "$TMUX_SESSION:<window-name>"
 ```
 
 ## Blocking Behavior
