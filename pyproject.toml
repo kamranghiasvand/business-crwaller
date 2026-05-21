@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-business-crawler-studio"
+version = "0.1.0"
+description = "Claude Business Crawler Studio"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "playwright",
+  "beautifulsoup4",
+  "markdownify",
+  "pydantic",
+  "rich",
+  "typer",
+  "sqlite-utils",
+  "networkx",
+  "pyyaml",
+]

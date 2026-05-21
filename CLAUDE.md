@@ -2,7 +2,10 @@
 
 ## Mission
 
-It uses multiple coordinated Claude agents running in separate terminal sessions, usually managed by tmux, to crawl an authorized website/application, understand workflows, extract business rules, validate evidence, and maintain an incremental LLM Wiki.
+This project is a Claude Agent Team setup for authenticated browser-based business-rule discovery.
+
+It uses multiple coordinated Claude agents running in separate terminal sessions, usually managed by `tmux`, to crawl an authorized website/application, understand workflows, extract business rules, validate evidence, and maintain an incremental LLM Wiki.
+
 The system must be resumable, evidence-driven, and human-in-the-loop when security checks block automation.
 
 ## Core Principles
@@ -68,309 +71,112 @@ Processes user-provided files and connects them to the wiki.
 
 Audits outputs for missing references, weak claims, stale state, and resumability issues.
 
-## Incremental Knowledge
-
-The wiki is append-only and incrementally enriched.
-
-Agent must:
-
-- update existing entities instead of duplicating
-- preserve historical findings
-- maintain changelog history
-- preserve references
-- track crawl sessions
 
 
 
+## Safety and Authorization
 
-## Agent Architecture
+Only crawl systems the user is authorized to access.
 
-### Main Agents
+Never:
+- brute-force login
+- bypass MFA/CAPTCHA/bot checks
+- exploit vulnerabilities
+- hide automation from security controls
+- store plaintext secrets
+- leak credentials into logs
 
-#### Crawl Orchestrator
+When blocked, pause and ask the user to complete the check manually.
 
-Responsible for:
+## Expected Claude Behavior
 
-- crawl planning
-- task queues
-- retries
-- resumability
-- state persistence
+Claude should coordinate agents clearly, keep state current, avoid context bloat, cite evidence, ask the user only when truly blocked, and continue partial progress whenever possible.
 
-#### Browser Navigation Agent
 
-Responsible for:
-
-- page traversal
-- form interaction
-- menu discovery
-- pagination
-- workflow traversal
-
-#### Business Rule Extraction Agent
-
-Responsible for:
-
-- extracting workflows
-- identifying validations
-- detecting permissions
-- discovering business constraints
-- inferring state transitions
-
-#### Validation Agent
-
-Responsible for:
-
-- validating extracted rules
-- cross-checking findings
-- identifying contradictions
-- increasing confidence score
-
-#### Wiki Curator Agent
-
-Responsible for:
-
-- LLM Wiki maintenance
-- deduplication
-- linking findings
-- updating entities
-- maintaining references
-
-#### Reporting Agent
-
-Responsible for:
-
-- generating comprehensive reports
-- executive summaries
-- workflow documentation
-- architecture understanding
-
----
-
-## Crawl Rules
-
-### Navigation
-
-The crawler should:
-
-- prioritize breadth-first discovery initially
-- later switch to workflow depth traversal
-- avoid infinite loops
-- track visited states
-- detect dynamic content
-- handle SPAs
-- support iframe traversal
-- support multi-tab flows
-
----
-
-### Failures
-
-If a page fails:
-
-- log the error
-- capture screenshot
-- continue remaining tasks
-- add failed page to retry queue
-
-Never stop the entire crawl because of a single page failure.
-
----
-
-### Session Persistence
-
-Persist:
-
-- cookies
-- auth state
-- discovered URLs
-- completed pages
-- pending pages
-- extracted findings
-- screenshots
-- validation status
-
-The user must be able to stop and resume work later.
-
----
-
-## Knowledge Base Structure
-
-### LLM Wiki
-
-The wiki  is a structured, interlinked knowledge base that for preserving business rules, data, info regariding a given website. The structured wikilet the user and/or other agents to query and ask questions or analysis the knowledge. The wiki pages should be Obsidian friendly.
-
-Structure:
+## LLM Wiki Structure
 
 ```text
-knowledge-base/
-knowledge-base/user-input/
-knowledge-base/wiki/
-knowledge-base/wiki/index.md -- table of contents for the entire wiki
-knowledge-base/wiki/log.md   -- append-only record of all operations
+wiki/
+  index.md
+  changelog.md
+  entities/
+  workflows/
+  business-rules/
+  validations/
+  ui-components/
+  ingested-docs/
+  references/
 ```
 
-- user-input folder is a collection of source documents. Articles, papers, images, data files that user feed in to update the wiki. The Wiki Curator Agent should look into these files if the client ask to ingest the input.
-- wiki:  a directory of LLM-generated markdown files. Summaries, entity pages, concept pages, comparisons, an overview, a synthesis. The Agent owns this layer entirely. It creates pages, updates them when new sources arrive or a new page crawled and extracted, maintains cross-references, and keeps everything consistent. this wiki will be referenced by multiple agents. Each can read the wiki to find answers or solutions but only the Wiki Curator Agent is allowed to write. other agents that needs to update the wiki should ask The Wiki Curator Agent.
+## Evidence Structure
 
-### Page format
-
-Every wiki page should follow this structure:
-
-```markdown
-# Page Title
-
-**Summary**: One to two sentences describing this page.
-**Sources**: List of raw source files this page draws from.
-**Last updated**: Date of most recent update.
-**Tags**: related tags to this document
----
-
-Main content goes here. Use clear headings and  paragraphs that explain enough.
-Link to related concepts using [[wiki-links]] throughout the text.
-## Related pages
-- [[related-concept-1]]
-- [[related-concept-2]]
+```text
+evidence/
+  screenshots/
+  dom/
+  network/
+  console/
+  forms/
 ```
 
----
+## State Structure
 
-## Business Rule Format
+```text
+state/
+  crawl-plan.md
+  task-board.md
+  session-log.md
+  resume.md
+  discovered-pages.jsonl
+  visited-pages.jsonl
+  failed-pages.jsonl
+  blocked-pages.md
+  open-questions.md
+  qa-findings.md
+```
 
-Each business rule should contain:
+## Rule File Format
 
 ```yaml
 id:
 title:
-description:
-source_page:
-workflow:
+status: observed | inferred | validated | contradicted | deprecated
+confidence: 0.0-1.0
+source_pages:
 evidence:
-confidence:
-validation_status:
-references:
-related_rules:
+screenshots:
+dom_snapshots:
+workflow:
+roles:
+validation_method:
 last_updated:
 crawl_session:
 ```
 
----
+Required sections:
 
-## Reporting Requirements
+```markdown
+## Description
+## Evidence
+## Validation
+## Open Questions
+## Related Rules
+```
 
-Generated reports should include:
+## Safety and Authorization
 
-- executive summary
-- application overview
-- workflows
-- permissions
-- validations
-- data dependencies
-- business rules
-- screenshots
-- references
-- open questions
-- confidence levels
-- unresolved areas
-
-Reports should be exportable to:
-
-- markdown
-- PDF
-- HTML
-
----
-
-## Security Rules
+Only crawl systems the user is authorized to access.
 
 Never:
+- brute-force login
+- bypass MFA/CAPTCHA/bot checks
+- exploit vulnerabilities
+- hide automation from security controls
+- store plaintext secrets
+- leak credentials into logs
 
-- expose credentials
-- log secrets
-- store plaintext passwords
-- bypass security mechanisms illegally
-- brute force authentication
-- violate robots or legal restrictions without explicit authorization
+When blocked, pause and ask the user to complete the check manually.
 
-The user is responsible for authorization to crawl the target systems.
+## Expected Claude Behavior
 
----
-
-## Recommended Stack
-
-### Browser
-
-- Playwright
-- Chromium
-
-### Optional
-
-- OCR
-- vector search
-- semantic chunking
-- graph database
-
----
-
-# User Inputs
-
-The user may provide:
-- PDFs
-- screenshots
-- exports
-- architecture docs
-- notes
-- spreadsheets
-- recordings
-- workflow descriptions
-
-The system should ingest and connect them into the wiki.
-
----
-
-# Completion Criteria
-
-A crawl session is complete when:
-- no pending pages remain
-- retries are exhausted
-- blocked pages are documented
-- business rules are validated
-- reports are generated
-- wiki is updated
-
----
-
-# Development Philosophy
-
-Prioritize:
-1. reliability
-2. resumability
-3. observability
-4. evidence quality
-5. traceability
-6. incremental learning
-7. human collaboration
-
-Avoid:
-- fragile automation
-- hidden assumptions
-- non-verifiable conclusions
-- monolithic prompts
-- context bloat
-
----
-
-# Claude Behavior
-
-Claude should:
-- think step-by-step
-- validate assumptions
-- explain uncertainty
-- ask for help when blocked
-- continue partial progress
-- preserve context efficiently
-- maintain structured outputs
-- minimize hallucinations
-
-Always prefer evidence over assumptions.
-
+Claude should coordinate agents clearly, keep state current, avoid context bloat, cite evidence, ask the user only when truly blocked, and continue partial progress whenever possible.
