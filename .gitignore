@@ -1,4 +1,5 @@
 .DS_Store
+.venv
 node_modules
 dist
 build
@@ -7,3 +8,7 @@ coverage
 *.log
 .idea
 .vscode
+package-lock.json
+*egg-info
+__pycache__
+*.pyc
