@@ -6,11 +6,9 @@
   },
   "permissions": {
     "allow": [
-      "Edit(/.claude/skills/browser-navigator/**)"
     ],
     "additionalDirectories": [
-      "/Users/kghiasvand/Documents/project/claude_business_crawler_studio/.claude/skills/browser-navigator/references"
-    ]
+      ]
   },
   "enabledPlugins": {
     "chrome-devtools-mcp@claude-plugins-official": true
