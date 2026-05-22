@@ -7,3 +7,4 @@
     "resume": "python crawler/main.py --resume"
   }
 }
+
