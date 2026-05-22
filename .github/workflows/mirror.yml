@@ -18,7 +18,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Push mirror to target repo
+      - name: Mirror to target repo
+        env:
+          TARGET_PAT: ${{ secrets.TARGET_REPO_PAT }}
         run: |
-          git remote add target https://x-access-token:${{ secrets.BUSINESS_CRAWLER_PAT }}@github.com/kamranghiasvand/business-crwaller.git
+          git remote remove target 2>/dev/null || true
+          git remote add target https://x-access-token:${TARGET_PAT}@github.com/kamranghiasvand/business-crwaller.git
           git push --mirror target
